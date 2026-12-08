@@ -1061,6 +1061,28 @@ html[data-theme='dark'] .command-result.active {
     flex-wrap: wrap;
   }
 }
+.equipment-access-option {
+  cursor: pointer;
+  align-items: flex-start;
+}
+.equipment-access-option input {
+  flex: none;
+  width: 17px;
+  height: 17px;
+  margin: 1px 0 0;
+  accent-color: #167a70;
+}
+.equipment-access-option > span {
+  display: grid;
+  gap: 3px;
+}
+.equipment-access-option strong {
+  font-size: 13px;
+}
+.equipment-access-option:focus-within {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
 .equipment-documentation {
   display: grid;
   gap: 16px;

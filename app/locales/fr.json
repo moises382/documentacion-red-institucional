@@ -656,5 +656,10 @@
   "Desbloquea la bóveda para ver y editar los accesos de mantenimiento. Los datos técnicos siguen disponibles.": "Déverrouillez le coffre pour consulter et modifier les accès de maintenance. Les données techniques restent disponibles.",
   "Accesos protegidos por la bóveda": "Accès protégés par le coffre",
   "Desbloquear accesos": "Déverrouiller les accès",
-  "Desbloquea la bóveda para poder incluir accesos en el PDF. Esta vista previa solo muestra datos técnicos.": "Déverrouillez le coffre pour inclure les accès dans le PDF. Cet aperçu affiche uniquement les données techniques."
+  "Desbloquea la bóveda para poder incluir accesos en el PDF. Esta vista previa solo muestra datos técnicos.": "Déverrouillez le coffre pour inclure les accès dans le PDF. Cet aperçu affiche uniquement les données techniques.",
+  "Agregar usuario y contraseña": "Ajouter un identifiant et un mot de passe",
+  "Después de guardar el equipo, podrás registrar su acceso en la bóveda cifrada.": "Après avoir enregistré l’équipement, vous pourrez ajouter son accès dans le coffre chiffré.",
+  "Crear equipo y añadir acceso": "Créer l’équipement et ajouter un accès",
+  "Acceso pendiente de guardar": "Accès à enregistrer",
+  "Crea o desbloquea la bóveda para continuar con el usuario y la contraseña de este equipo.": "Créez ou déverrouillez le coffre pour ajouter l’identifiant et le mot de passe de cet équipement."
 }

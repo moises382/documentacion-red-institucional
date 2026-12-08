@@ -66,7 +66,9 @@ function message(cause: unknown, fallback: string) {
 export default function VaultPanel({
   records,
   site,
-  preferredRecordId,
+  accessRecordId,
+  onAccessOpened,
+  onRequestAccess,
   mode = 'vault',
   onAddEquipment,
   onOpenEquipment,
@@ -74,7 +76,9 @@ export default function VaultPanel({
 }: {
   records: RecordItem[];
   site: Site | 'Todas las sedes';
-  preferredRecordId: string;
+  accessRecordId: string;
+  onAccessOpened: () => void;
+  onRequestAccess: (record: RecordItem) => void;
   mode?: 'vault' | 'equipment';
   onAddEquipment?: () => void;
   onOpenEquipment?: (record: RecordItem) => void;
@@ -95,7 +99,7 @@ export default function VaultPanel({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [draft, setDraft] = useState<Draft>(() =>
-    blankDraft(site === 'Todas las sedes' ? 'Colima' : site, preferredRecordId),
+    blankDraft(site === 'Todas las sedes' ? 'Colima' : site),
   );
   const [showPassword, setShowPassword] = useState(false);
   const [revealedIds, setRevealedIds] = useState<string[]>([]);
@@ -234,19 +238,13 @@ export default function VaultPanel({
     setLastActivity(Date.now());
   }
   function openNew() {
-    const linked = records.find((item) => item.id === preferredRecordId);
-    const initialSite = linked?.site ?? (site === 'Todas las sedes' ? 'Colima' : site);
-    setDraft({
-      ...blankDraft(initialSite, linked?.id ?? ''),
-      category:
-        linked?.payload.tipo === 'central_telefonica' ? 'Administración de central' : categories[0],
-    });
+    setDraft(blankDraft(site === 'Todas las sedes' ? 'Colima' : site));
     setEditingId(null);
     setShowPassword(false);
     setFormOpen(true);
     setError('');
   }
-  function openNewFor(record: RecordItem) {
+  const openNewFor = useCallback((record: RecordItem) => {
     setDraft({
       ...blankDraft(record.site, record.id),
       category:
@@ -256,7 +254,19 @@ export default function VaultPanel({
     setShowPassword(false);
     setFormOpen(true);
     setError('');
-  }
+  }, []);
+  const requestedEquipment = records.find(
+    (record) => record.kind === 'equipo' && record.id === accessRecordId,
+  );
+  useEffect(() => {
+    if (!requestedEquipment || loading) return;
+    if (document && key) {
+      openNewFor(requestedEquipment);
+      onAccessOpened();
+      return;
+    }
+    window.document.getElementById('vault-passphrase')?.focus();
+  }, [document, key, loading, onAccessOpened, openNewFor, requestedEquipment]);
   function openEdit(entry: VaultEntry) {
     setDraft({
       title: entry.title,
@@ -275,7 +285,7 @@ export default function VaultPanel({
   }
   async function saveEntry(event: FormEvent) {
     event.preventDefault();
-    if (!document) return;
+    if (!document || busy) return;
     if (!draft.title.trim() || (!draft.username.trim() && !draft.password)) {
       setError('Escribe un nombre y al menos un usuario o contraseña.');
       return;
@@ -309,6 +319,14 @@ export default function VaultPanel({
     } finally {
       setBusy(false);
     }
+  }
+  function closeAccessForm() {
+    if (busy) return;
+    setFormOpen(false);
+    setDraft(blankDraft('Colima'));
+    setShowPassword(false);
+    setEditingId(null);
+    setError('');
   }
   async function deleteEntry(entry: VaultEntry) {
     if (!document || !window.confirm(t('¿Eliminar esta credencial de la bóveda?'))) return;
@@ -476,7 +494,22 @@ export default function VaultPanel({
           </p>
         </div>
       </div>
-      {error && (
+      {requestedEquipment && !document && !loading && (
+        <div className="vault-security card" role="status">
+          <LockKeyhole size={20} />
+          <div>
+            <strong>
+              {t('Acceso pendiente de guardar')} · {requestedEquipment.name}
+            </strong>
+            <p>
+              {t(
+                'Crea o desbloquea la bóveda para continuar con el usuario y la contraseña de este equipo.',
+              )}
+            </p>
+          </div>
+        </div>
+      )}
+      {error && !formOpen && (
         <div className="error-banner" role="alert">
           {t(error)}
         </div>
@@ -587,12 +620,14 @@ export default function VaultPanel({
               revealedIds={[]}
               onTogglePassword={() => undefined}
               onAddEquipment={onAddEquipment}
-              onAddAccess={openNewFor}
+              onAddAccess={(record) => {
+                onRequestAccess(record);
+                window.document.getElementById('vault-passphrase')?.focus();
+              }}
               onEditAccess={openEdit}
               onDeleteAccess={(entry) => void deleteEntry(entry)}
               onOpenEquipment={onOpenEquipment}
               onDeleteEquipment={onDeleteEquipment}
-              onUnlockRequired={() => window.document.getElementById('vault-passphrase')?.focus()}
               locked
               busy={busy}
             />
@@ -756,7 +791,7 @@ export default function VaultPanel({
         <div
           className="modal-scrim"
           onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setFormOpen(false);
+            if (event.target === event.currentTarget) closeAccessForm();
           }}
         >
           <div
@@ -776,12 +811,18 @@ export default function VaultPanel({
                   type="button"
                   className="icon-button"
                   aria-label={t('Cerrar')}
-                  onClick={() => setFormOpen(false)}
+                  onClick={closeAccessForm}
+                  disabled={busy}
                 >
                   <X size={20} />
                 </button>
               </div>
               <div className="form-scroll">
+                {error && (
+                  <div className="error-banner" role="alert">
+                    {t(error)}
+                  </div>
+                )}
                 <div className="form-grid">
                   <label className="field span-2">
                     <span>{t('Nombre de la credencial')} *</span>
@@ -821,9 +862,14 @@ export default function VaultPanel({
                     <span>{t('Equipo vinculado')}</span>
                     <select
                       value={draft.linkedRecordId}
-                      onChange={(event) =>
-                        setDraft({ ...draft, linkedRecordId: event.target.value })
-                      }
+                      onChange={(event) => {
+                        const linked = devices.find((item) => item.id === event.target.value);
+                        setDraft({
+                          ...draft,
+                          linkedRecordId: event.target.value,
+                          site: linked?.site ?? draft.site,
+                        });
+                      }}
                     >
                       <option value="">{t('Sin vínculo')}</option>
                       {devices.map((item) => (
@@ -886,7 +932,8 @@ export default function VaultPanel({
                 <button
                   type="button"
                   className="button button-secondary"
-                  onClick={() => setFormOpen(false)}
+                  onClick={closeAccessForm}
+                  disabled={busy}
                 >
                   {t('Cancelar')}
                 </button>
@@ -937,7 +984,6 @@ function EquipmentDocumentationTable({
   onDeleteAccess,
   onOpenEquipment,
   onDeleteEquipment,
-  onUnlockRequired,
   locked = false,
   busy,
 }: {
@@ -956,7 +1002,6 @@ function EquipmentDocumentationTable({
   onDeleteAccess: (entry: VaultEntry) => void;
   onOpenEquipment?: (record: RecordItem) => void;
   onDeleteEquipment?: (record: RecordItem) => void;
-  onUnlockRequired?: () => void;
   locked?: boolean;
   busy: boolean;
 }) {
@@ -1145,7 +1190,7 @@ function EquipmentDocumentationTable({
                           <button
                             type="button"
                             className="button button-primary"
-                            onClick={() => (locked ? onUnlockRequired?.() : onAddAccess(record))}
+                            onClick={() => onAddAccess(record)}
                           >
                             <Plus size={15} /> {t(locked ? 'Desbloquear accesos' : 'Añadir acceso')}
                           </button>

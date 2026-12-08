@@ -1009,6 +1009,20 @@ const translations: Record<string, readonly [string, string]> = {
   'Documentación de equipos': ['Device documentation', 'Documentação de equipamentos'],
   'DOCUMENTACIÓN DE EQUIPOS': ['DEVICE DOCUMENTATION', 'DOCUMENTAÇÃO DE EQUIPAMENTOS'],
   'Documentar accesos': ['Document access', 'Documentar acessos'],
+  'Agregar usuario y contraseña': ['Add username and password', 'Adicionar usuário e senha'],
+  'Después de guardar el equipo, podrás registrar su acceso en la bóveda cifrada.': [
+    'After saving the device, you can record its login in the encrypted vault.',
+    'Depois de salvar o equipamento, você pode registrar seu acesso no cofre criptografado.',
+  ],
+  'Crear equipo y añadir acceso': [
+    'Create device and add login',
+    'Criar equipamento e adicionar acesso',
+  ],
+  'Acceso pendiente de guardar': ['Login details to save', 'Acesso pendente de salvamento'],
+  'Crea o desbloquea la bóveda para continuar con el usuario y la contraseña de este equipo.': [
+    'Create or unlock the vault to continue adding this device’s username and password.',
+    'Crie ou desbloqueie o cofre para continuar com o usuário e a senha deste equipamento.',
+  ],
   'Consulta la ficha de cada equipo y vincula sus accesos de mantenimiento en la bóveda cifrada.': [
     'Review each device record and link its maintenance access in the encrypted vault.',
     'Consulte a ficha de cada equipamento e vincule seus acessos de manutenção no cofre criptografado.',

@@ -340,7 +340,8 @@ function DashboardContent({ displayName, hosted }: { displayName: string; hosted
   const [busy, setBusy] = useState(false);
   const [zoom, setZoom] = useState(1);
   const [workTab, setWorkTab] = useState<'pendientes' | 'pruebas'>('pendientes');
-  const [preferredVaultRecordId, setPreferredVaultRecordId] = useState('');
+  const [accessRecordId, setAccessRecordId] = useState('');
+  const clearAccessRequest = useCallback(() => setAccessRecordId(''), []);
   const [networkId, setNetworkId] = useState('');
   const [pdfRecordId, setPdfRecordId] = useState(ALL_PDF_ID);
   const [pdfPreviewId, setPdfPreviewId] = useState<string | null>(null);
@@ -607,6 +608,7 @@ function DashboardContent({ displayName, hosted }: { displayName: string; hosted
     }
   }
   function toggleExample() {
+    clearAccessRequest();
     setSelectedId(null);
     setModal(null);
     setRemoval(null);
@@ -649,9 +651,15 @@ function DashboardContent({ displayName, hosted }: { displayName: string; hosted
     setSelectedId(null);
   }
   function navigate(next: View) {
+    clearAccessRequest();
     setView(next);
     setMobileMenu(false);
     setSelectedId(null);
+  }
+  function documentAccess(id: string, equipmentSite: Site) {
+    navigate('documentacion');
+    if (site !== 'Todas las sedes') setSite(equipmentSite);
+    setAccessRecordId(id);
   }
   function requestRemoval(record: RecordItem, action: 'delete' | 'disconnect_phone' = 'delete') {
     setError('');
@@ -1969,7 +1977,9 @@ function DashboardContent({ displayName, hosted }: { displayName: string; hosted
                 <VaultPanel
                   records={records}
                   site={site}
-                  preferredRecordId={preferredVaultRecordId}
+                  accessRecordId={accessRecordId}
+                  onAccessOpened={clearAccessRequest}
+                  onRequestAccess={(record) => documentAccess(record.id, record.site)}
                   mode={view === 'documentacion' ? 'equipment' : 'vault'}
                   onAddEquipment={() => setModal({ mode: 'choose' })}
                   onOpenEquipment={(record) => setSelectedId(record.id)}
@@ -2251,11 +2261,7 @@ function DashboardContent({ displayName, hosted }: { displayName: string; hosted
           onDelete={() => requestRemoval(selected)}
           onPdf={() => openPdfPreview(selected)}
           canUseVault={!exampleProject}
-          onVault={() => {
-            setPreferredVaultRecordId(selected.id);
-            setSelectedId(null);
-            navigate('documentacion');
-          }}
+          onVault={() => documentAccess(selected.id, selected.site)}
         />
       )}
       {modal?.mode === 'choose' && (
@@ -2305,8 +2311,9 @@ function DashboardContent({ displayName, hosted }: { displayName: string; hosted
           all={records}
           initialSite={site === 'Todas las sedes' ? 'Colima' : site}
           busy={busy}
+          canAddAccess={!exampleProject && !modal.record && modal.template.kind === 'equipo'}
           onCancel={() => setModal(null)}
-          onSave={async (value) => {
+          onSave={async (value, addAccess) => {
             const savedId = await mutate(
               {
                 action: modal.record ? 'update' : 'create',
@@ -2316,12 +2323,9 @@ function DashboardContent({ displayName, hosted }: { displayName: string; hosted
               },
               modal.record ? 'Registro actualizado' : 'Registro creado',
             );
-            if (
-              !modal.record &&
-              modal.template.id === 'central_telefonica' &&
-              typeof savedId === 'string'
-            )
-              setSelectedId(savedId);
+            if (typeof savedId !== 'string' || modal.record) return;
+            if (addAccess) documentAccess(savedId, value.site);
+            else if (modal.template.id === 'central_telefonica') setSelectedId(savedId);
           }}
         />
       )}
@@ -3481,6 +3485,7 @@ function RecordForm({
   all,
   initialSite,
   busy,
+  canAddAccess,
   onCancel,
   onSave,
 }: {
@@ -3489,11 +3494,16 @@ function RecordForm({
   all: RecordItem[];
   initialSite: Site;
   busy: boolean;
+  canAddAccess: boolean;
   onCancel: () => void;
-  onSave: (value: Omit<RecordItem, 'id' | 'createdAt' | 'updatedAt'>) => Promise<void>;
+  onSave: (
+    value: Omit<RecordItem, 'id' | 'createdAt' | 'updatedAt'>,
+    addAccess: boolean,
+  ) => Promise<void>;
 }) {
   const { t } = useI18n();
   const [name, setName] = useState(record?.name ?? '');
+  const [addAccess, setAddAccess] = useState(false);
   const [site, setSite] = useState<Site>(record?.site ?? initialSite);
   const [location, setLocation] = useState(record?.location ?? '');
   const [verification, setVerification] = useState<Verification>(
@@ -3538,7 +3548,11 @@ function RecordForm({
   }
   async function submit(e: FormEvent) {
     e.preventDefault();
-    await onSave({ kind: template.kind, name, site, location, verification, payload });
+    if (busy) return;
+    await onSave(
+      { kind: template.kind, name, site, location, verification, payload },
+      canAddAccess && addAccess,
+    );
   }
   return (
     <div
@@ -3579,16 +3593,35 @@ function RecordForm({
             </button>
           </div>
           <div className="form-scroll">
-            <div className="form-tip">
-              <ShieldCheck size={17} />
-              <span>
-                {t(
-                  template.id === 'central_telefonica'
-                    ? 'Guarda la ficha de la central y después abre sus credenciales desde el detalle. Usuarios y contraseñas van solo en la bóveda cifrada.'
-                    : 'Registra datos técnicos y de ubicación. Guarda usuarios y contraseñas solo en la bóveda cifrada.',
-                )}
-              </span>
-            </div>
+            {canAddAccess ? (
+              <label className="form-tip equipment-access-option">
+                <input
+                  type="checkbox"
+                  checked={addAccess}
+                  onChange={(event) => setAddAccess(event.target.checked)}
+                  disabled={busy}
+                />
+                <span>
+                  <strong>{t('Agregar usuario y contraseña')}</strong>
+                  <span>
+                    {t(
+                      'Después de guardar el equipo, podrás registrar su acceso en la bóveda cifrada.',
+                    )}
+                  </span>
+                </span>
+              </label>
+            ) : (
+              <div className="form-tip">
+                <ShieldCheck size={17} />
+                <span>
+                  {t(
+                    template.id === 'central_telefonica'
+                      ? 'Guarda la ficha de la central y después abre sus credenciales desde el detalle. Usuarios y contraseñas van solo en la bóveda cifrada.'
+                      : 'Registra datos técnicos y de ubicación. Guarda usuarios y contraseñas solo en la bóveda cifrada.',
+                  )}
+                </span>
+              </div>
+            )}
             <div className="form-section-title">{t('Identificación')}</div>
             <div className="form-grid">
               <label className="field span-2">
@@ -3754,7 +3787,15 @@ function RecordForm({
             </button>
             <button className="button button-primary" type="submit" disabled={busy}>
               {busy ? <span className="spinner small" /> : <Check size={16} />}{' '}
-              {t(busy ? 'Guardando…' : record ? 'Guardar cambios' : 'Crear registro')}
+              {t(
+                busy
+                  ? 'Guardando…'
+                  : record
+                    ? 'Guardar cambios'
+                    : canAddAccess && addAccess
+                      ? 'Crear equipo y añadir acceso'
+                      : 'Crear registro',
+              )}
             </button>
           </div>
         </form>

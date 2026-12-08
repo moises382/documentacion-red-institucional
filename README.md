@@ -58,6 +58,8 @@ Los usuarios y contraseñas van en una **bóveda separada del inventario**. Se c
 
 ### Documentación de equipos
 
+Al crear un equipo con cualquier plantilla, marca **Agregar usuario y contraseña** y pulsa **Crear equipo y añadir acceso**. La aplicación guarda la ficha y abre el formulario cifrado con el equipo vinculado. Si la bóveda está cerrada, primero solicita abrirla. Introduce el usuario y la contraseña que ya usa el equipo y pulsa **Guardar cifrado**.
+
 El apartado **Documentación de equipos** muestra una tabla por equipo con sede, ubicación, estado de verificación y todos los campos técnicos de su plantilla, incluso con la bóveda bloqueada. Al desbloquearla, desde cada fila puedes añadir varios accesos de mantenimiento, editar o eliminar un acceso y consultar las contraseñas ocultas. También puedes abrir la ficha y eliminar el equipo con confirmación. Los accesos guardan tipo, usuario, contraseña, dirección del servicio y notas privadas en la bóveda cifrada. Si eliminas un equipo, sus accesos cifrados se conservan en **Accesos sin equipo vinculado** para que puedas reasignarlos o eliminarlos por separado.
 
 El botón **Crear PDF de equipos** abre primero una vista previa en tablas, con todos los equipos de la sede elegida. El PDF omite credenciales por defecto. Si necesitas un documento para mantenimiento con usuarios, contraseñas y notas privadas, desbloquea la bóveda y marca **Incluir usuarios, contraseñas y notas privadas en este PDF**. Ese PDF será legible y no estará cifrado: guárdalo fuera de GitHub en un lugar seguro. El archivo solo se crea cuando pulsas **Guardar como PDF o imprimir** y eliges el destino en el navegador.

@@ -656,5 +656,10 @@
   "Desbloquea la bóveda para ver y editar los accesos de mantenimiento. Los datos técnicos siguen disponibles.": "解锁保险库以查看和编辑维护访问凭据。技术资料仍可查看。",
   "Accesos protegidos por la bóveda": "受保险库保护的访问凭据",
   "Desbloquear accesos": "解锁访问凭据",
-  "Desbloquea la bóveda para poder incluir accesos en el PDF. Esta vista previa solo muestra datos técnicos.": "解锁保险库后才能将访问凭据加入 PDF。此预览仅显示技术资料。"
+  "Desbloquea la bóveda para poder incluir accesos en el PDF. Esta vista previa solo muestra datos técnicos.": "解锁保险库后才能将访问凭据加入 PDF。此预览仅显示技术资料。",
+  "Agregar usuario y contraseña": "添加用户名和密码",
+  "Después de guardar el equipo, podrás registrar su acceso en la bóveda cifrada.": "保存设备后，可在加密保险库中记录其访问凭据。",
+  "Crear equipo y añadir acceso": "创建设备并添加访问凭据",
+  "Acceso pendiente de guardar": "待保存的访问凭据",
+  "Crea o desbloquea la bóveda para continuar con el usuario y la contraseña de este equipo.": "创建或解锁保险库，以继续添加此设备的用户名和密码。"
 }

@@ -269,6 +269,31 @@ const revised = {
   'Documentación de equipos': ['Gerätedokumentation', '设备文档', 'Documentation des équipements'],
   'DOCUMENTACIÓN DE EQUIPOS': ['GERÄTEDOKUMENTATION', '设备文档', 'DOCUMENTATION DES ÉQUIPEMENTS'],
   'Documentar accesos': ['Zugänge dokumentieren', '记录访问凭据', 'Documenter les accès'],
+  'Agregar usuario y contraseña': [
+    'Benutzernamen und Passwort hinzufügen',
+    '添加用户名和密码',
+    'Ajouter un identifiant et un mot de passe',
+  ],
+  'Después de guardar el equipo, podrás registrar su acceso en la bóveda cifrada.': [
+    'Nach dem Speichern des Geräts können Sie den Zugang im verschlüsselten Tresor erfassen.',
+    '保存设备后，可在加密保险库中记录其访问凭据。',
+    'Après avoir enregistré l’équipement, vous pourrez ajouter son accès dans le coffre chiffré.',
+  ],
+  'Crear equipo y añadir acceso': [
+    'Gerät erstellen und Zugang hinzufügen',
+    '创建设备并添加访问凭据',
+    'Créer l’équipement et ajouter un accès',
+  ],
+  'Acceso pendiente de guardar': [
+    'Noch nicht gespeicherter Zugang',
+    '待保存的访问凭据',
+    'Accès à enregistrer',
+  ],
+  'Crea o desbloquea la bóveda para continuar con el usuario y la contraseña de este equipo.': [
+    'Erstellen oder entsperren Sie den Tresor, um Benutzernamen und Passwort für dieses Gerät hinzuzufügen.',
+    '创建或解锁保险库，以继续添加此设备的用户名和密码。',
+    'Créez ou déverrouillez le coffre pour ajouter l’identifiant et le mot de passe de cet équipement.',
+  ],
   'Consulta la ficha de cada equipo y vincula sus accesos de mantenimiento en la bóveda cifrada.': [
     'Geräteblätter ansehen und Wartungszugänge im verschlüsselten Tresor verknüpfen.',
     '查看每台设备的记录，并在加密保险库中关联维护访问凭据。',

@@ -656,5 +656,10 @@
   "Desbloquea la bóveda para ver y editar los accesos de mantenimiento. Los datos técnicos siguen disponibles.": "Tresor entsperren, um Wartungszugänge anzuzeigen und zu bearbeiten. Technische Daten bleiben verfügbar.",
   "Accesos protegidos por la bóveda": "Durch den Tresor geschützte Zugänge",
   "Desbloquear accesos": "Zugänge entsperren",
-  "Desbloquea la bóveda para poder incluir accesos en el PDF. Esta vista previa solo muestra datos técnicos.": "Tresor entsperren, um Zugänge ins PDF aufzunehmen. Diese Vorschau zeigt nur technische Daten."
+  "Desbloquea la bóveda para poder incluir accesos en el PDF. Esta vista previa solo muestra datos técnicos.": "Tresor entsperren, um Zugänge ins PDF aufzunehmen. Diese Vorschau zeigt nur technische Daten.",
+  "Agregar usuario y contraseña": "Benutzernamen und Passwort hinzufügen",
+  "Después de guardar el equipo, podrás registrar su acceso en la bóveda cifrada.": "Nach dem Speichern des Geräts können Sie den Zugang im verschlüsselten Tresor erfassen.",
+  "Crear equipo y añadir acceso": "Gerät erstellen und Zugang hinzufügen",
+  "Acceso pendiente de guardar": "Noch nicht gespeicherter Zugang",
+  "Crea o desbloquea la bóveda para continuar con el usuario y la contraseña de este equipo.": "Erstellen oder entsperren Sie den Tresor, um Benutzernamen und Passwort für dieses Gerät hinzuzufügen."
 }
