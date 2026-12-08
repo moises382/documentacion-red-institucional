@@ -1006,6 +1006,103 @@ const translations: Record<string, readonly [string, string]> = {
       'The example project does not contain or store credentials. Return to your real data to use the secure vault.',
       'O projeto de exemplo não contém nem armazena credenciais. Volte aos seus dados reais para usar o cofre seguro.',
     ],
+  'Documentación de equipos': ['Device documentation', 'Documentação de equipamentos'],
+  'DOCUMENTACIÓN DE EQUIPOS': ['DEVICE DOCUMENTATION', 'DOCUMENTAÇÃO DE EQUIPAMENTOS'],
+  'Documentar accesos': ['Document access', 'Documentar acessos'],
+  'Consulta la ficha de cada equipo y vincula sus accesos de mantenimiento en la bóveda cifrada.': [
+    'Review each device record and link its maintenance access in the encrypted vault.',
+    'Consulte a ficha de cada equipamento e vincule seus acessos de manutenção no cofre criptografado.',
+  ],
+  'Nuevo equipo': ['New device', 'Novo equipamento'],
+  'Crear PDF de equipos': ['Create device PDF', 'Criar PDF dos equipamentos'],
+  'Añadir acceso': ['Add access', 'Adicionar acesso'],
+  'Equipos documentados': ['Documented devices', 'Equipamentos documentados'],
+  'Accesos vinculados': ['Linked access entries', 'Acessos vinculados'],
+  'Accesos sin equipo vinculado': [
+    'Access entries without a linked device',
+    'Acessos sem equipamento vinculado',
+  ],
+  'Los datos técnicos vienen del inventario. Los usuarios, contraseñas y notas de mantenimiento se guardan cifrados en la bóveda.':
+    [
+      'Technical details come from the inventory. Usernames, passwords and maintenance notes are encrypted in the vault.',
+      'Os dados técnicos vêm do inventário. Usuários, senhas e notas de manutenção são criptografados no cofre.',
+    ],
+  'CONTROL DE EQUIPOS': ['DEVICE CONTROL', 'CONTROLE DE EQUIPAMENTOS'],
+  'Fichas y accesos de mantenimiento': [
+    'Device records and maintenance access',
+    'Fichas e acessos de manutenção',
+  ],
+  'Buscar equipo': ['Search devices', 'Buscar equipamento'],
+  'Nombre, IP, modelo o ubicación': [
+    'Name, IP, model or location',
+    'Nome, IP, modelo ou localização',
+  ],
+  'Sede y ubicación': ['Site and location', 'Unidade e localização'],
+  'Accesos de mantenimiento': ['Maintenance access', 'Acessos de manutenção'],
+  'Ver todos los datos técnicos': ['View all technical details', 'Ver todos os dados técnicos'],
+  'Sin accesos vinculados': ['No linked access entries', 'Sem acessos vinculados'],
+  'Editar acceso': ['Edit access', 'Editar acesso'],
+  'Eliminar acceso': ['Delete access', 'Excluir acesso'],
+  'Ver ficha': ['View record', 'Ver ficha'],
+  'Eliminar equipo': ['Delete device', 'Excluir equipamento'],
+  'No se encontraron equipos': ['No devices found', 'Nenhum equipamento encontrado'],
+  'Todavía no hay equipos documentados': [
+    'No devices documented yet',
+    'Ainda não há equipamentos documentados',
+  ],
+  'Prueba con otro nombre, IP o ubicación.': [
+    'Try another name, IP or location.',
+    'Tente outro nome, IP ou localização.',
+  ],
+  'Crea un equipo en el inventario y después vincula sus accesos.': [
+    'Create a device in the inventory, then link its access entries.',
+    'Crie um equipamento no inventário e depois vincule seus acessos.',
+  ],
+  'Puedes vincularlos a un equipo desde Editar acceso. Al eliminar un equipo, sus accesos cifrados se conservan aquí hasta que decidas eliminarlos.':
+    [
+      'Link them to a device from Edit access. Deleting a device keeps its encrypted access entries here until you choose to delete them.',
+      'Vincule-os a um equipamento em Editar acesso. Ao excluir um equipamento, seus acessos criptografados ficam aqui até que você decida excluí-los.',
+    ],
+  'Incluir usuarios, contraseñas y notas privadas en este PDF': [
+    'Include usernames, passwords and private notes in this PDF',
+    'Incluir usuários, senhas e notas privadas neste PDF',
+  ],
+  'Atención: el PDF incluirá credenciales legibles y no estará cifrado. Guárdalo solo en un lugar seguro.':
+    [
+      'Warning: the PDF will contain readable credentials and will not be encrypted. Store it only in a secure place.',
+      'Atenção: o PDF incluirá credenciais legíveis e não será criptografado. Guarde-o apenas em um local seguro.',
+    ],
+  'Por defecto, el PDF omite usuarios, contraseñas y notas privadas. La bóveda sigue cifrada.': [
+    'By default, the PDF omits usernames, passwords and private notes. The vault remains encrypted.',
+    'Por padrão, o PDF omite usuários, senhas e notas privadas. O cofre continua criptografado.',
+  ],
+  'Datos de acceso omitidos del PDF.': [
+    'Access details omitted from the PDF.',
+    'Dados de acesso omitidos do PDF.',
+  ],
+  'Documento con credenciales legibles. Consérvalo en un lugar seguro.': [
+    'Document with readable credentials. Keep it in a secure place.',
+    'Documento com credenciais legíveis. Mantenha-o em um local seguro.',
+  ],
+  'Documento técnico sin credenciales de la bóveda.': [
+    'Technical document without vault credentials.',
+    'Documento técnico sem credenciais do cofre.',
+  ],
+  'Desbloquea la bóveda para ver y editar los accesos de mantenimiento. Los datos técnicos siguen disponibles.':
+    [
+      'Unlock the vault to view and edit maintenance access. Technical details remain available.',
+      'Desbloqueie o cofre para ver e editar os acessos de manutenção. Os dados técnicos continuam disponíveis.',
+    ],
+  'Accesos protegidos por la bóveda': [
+    'Access entries protected by the vault',
+    'Acessos protegidos pelo cofre',
+  ],
+  'Desbloquear accesos': ['Unlock access entries', 'Desbloquear acessos'],
+  'Desbloquea la bóveda para poder incluir accesos en el PDF. Esta vista previa solo muestra datos técnicos.':
+    [
+      'Unlock the vault to include access details in the PDF. This preview shows technical data only.',
+      'Desbloqueie o cofre para incluir acessos no PDF. Esta prévia mostra apenas dados técnicos.',
+    ],
 };
 
 type I18nContextValue = {

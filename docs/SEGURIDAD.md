@@ -9,9 +9,13 @@ La ficha normal de un equipo contiene datos técnicos y referencias. **Usuarios,
 3. Descarga un **respaldo cifrado** después de añadir o actualizar credenciales. Guarda el archivo fuera de GitHub y conserva la frase maestra en un lugar seguro distinto.
 4. Para restaurar una bóveda vacía, carga el respaldo y escribe su frase maestra. Si ya hay una bóveda, desbloquéala y usa **Integrar respaldo** para combinar las entradas.
 
+También puedes abrir **Documentación de equipos**. La tabla muestra las fichas técnicas con la bóveda bloqueada; tras desbloquearla, añade los accesos vinculados a cada equipo. La contraseña se oculta hasta que la muestras; los accesos se editan y eliminan desde la tabla. Eliminar la ficha técnica de un equipo no elimina automáticamente sus accesos cifrados: quedan sin equipo vinculado hasta que los reasignes o borres.
+
 La bóveda se bloquea después de diez minutos sin actividad en esa pantalla. También puedes bloquearla manualmente. El botón de respaldo descarga un archivo JSON cifrado; no es un CSV ni contiene contraseñas legibles.
 
 El botón **Crear PDF** abre una vista previa en tabla; no descarga nada. Solo al pulsar **Guardar como PDF o imprimir** se abre el diálogo del navegador para que elijas si guardas el archivo. La ficha no incluye la bóveda ni su respaldo. Evita escribir contraseñas en nombres, notas o campos técnicos, porque esos datos sí pueden aparecer en la ficha o en el PDF. El botón **Cargar ejemplo** crea datos ficticios en el navegador y no ofrece acceso a la bóveda.
+
+El PDF de **Documentación de equipos** omite usuarios, contraseñas y notas privadas por defecto. Con la bóveda desbloqueada, puedes marcar una casilla específica para incluir esos datos en la vista previa y el documento impreso. **Ese PDF no está cifrado**; cualquiera con acceso al archivo podrá leer las credenciales. Cierra la vista previa o bloquea la bóveda para retirar esos datos de pantalla, y conserva el PDF únicamente en almacenamiento protegido. La aplicación no descarga este PDF de forma automática.
 
 ## Cómo funciona
 

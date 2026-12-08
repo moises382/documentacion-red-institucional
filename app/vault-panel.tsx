@@ -1,21 +1,31 @@
 'use client';
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ArrowDownToLine,
   Check,
   Clock3,
   Eye,
   EyeOff,
+  FileText,
   KeyRound,
   LockKeyhole,
   Plus,
   ShieldCheck,
+  Trash2,
   Upload,
   X,
 } from 'lucide-react';
 import { useI18n } from './i18n';
-import { SITES, type RecordItem, type Site } from '@/lib/models';
+import {
+  EQUIPMENT_LABELS,
+  SITES,
+  VERIFICATION_LABELS,
+  type RecordItem,
+  type Site,
+} from '@/lib/models';
+import { recordSheetGroups } from '@/lib/record-sheet';
 import {
   createVault,
   decryptVault,
@@ -57,10 +67,18 @@ export default function VaultPanel({
   records,
   site,
   preferredRecordId,
+  mode = 'vault',
+  onAddEquipment,
+  onOpenEquipment,
+  onDeleteEquipment,
 }: {
   records: RecordItem[];
   site: Site | 'Todas las sedes';
   preferredRecordId: string;
+  mode?: 'vault' | 'equipment';
+  onAddEquipment?: () => void;
+  onOpenEquipment?: (record: RecordItem) => void;
+  onDeleteEquipment?: (record: RecordItem) => void;
 }) {
   const { t, dateLocale } = useI18n();
   const [stored, setStored] = useState<StoredVault | null>(null);
@@ -80,7 +98,17 @@ export default function VaultPanel({
     blankDraft(site === 'Todas las sedes' ? 'Colima' : site, preferredRecordId),
   );
   const [showPassword, setShowPassword] = useState(false);
+  const [revealedIds, setRevealedIds] = useState<string[]>([]);
+  const [equipmentSearch, setEquipmentSearch] = useState('');
+  const [pdfOpen, setPdfOpen] = useState(false);
+  const [includeCredentials, setIncludeCredentials] = useState(false);
   const [lastActivity, setLastActivity] = useState(0);
+
+  useEffect(() => {
+    setRevealedIds([]);
+    setPdfOpen(false);
+    setIncludeCredentials(false);
+  }, [mode]);
 
   const load = useCallback(async () => {
     const response = await fetch('/api/vault', { cache: 'no-store' });
@@ -112,6 +140,9 @@ export default function VaultPanel({
         setDocument(null);
         setDraft(blankDraft('Colima'));
         setFormOpen(false);
+        setRevealedIds([]);
+        setPdfOpen(false);
+        setIncludeCredentials(false);
         setNotice('La bóveda se bloqueó tras 10 minutos sin actividad.');
       },
       10 * 60 * 1000,
@@ -127,6 +158,9 @@ export default function VaultPanel({
     setPassphrase('');
     setBackupPhrase('');
     setShowPassword(false);
+    setRevealedIds([]);
+    setPdfOpen(false);
+    setIncludeCredentials(false);
     setNotice('Bóveda bloqueada.');
   }
   async function writeVault(
@@ -212,6 +246,17 @@ export default function VaultPanel({
     setFormOpen(true);
     setError('');
   }
+  function openNewFor(record: RecordItem) {
+    setDraft({
+      ...blankDraft(record.site, record.id),
+      category:
+        record.payload.tipo === 'central_telefonica' ? 'Administración de central' : categories[0],
+    });
+    setEditingId(null);
+    setShowPassword(false);
+    setFormOpen(true);
+    setError('');
+  }
   function openEdit(entry: VaultEntry) {
     setDraft({
       title: entry.title,
@@ -241,6 +286,7 @@ export default function VaultPanel({
       const old = document.entries.find((item) => item.id === editingId);
       const entry: VaultEntry = {
         ...draft,
+        site: records.find((record) => record.id === draft.linkedRecordId)?.site ?? draft.site,
         title: draft.title.trim(),
         username: draft.username.trim(),
         id: old?.id ?? crypto.randomUUID(),
@@ -338,8 +384,18 @@ export default function VaultPanel({
     }
   }
   const devices = records.filter((item) => item.kind === 'equipo');
+  const scopedDevices = devices.filter((item) => site === 'Todas las sedes' || item.site === site);
+  const visibleDevices = scopedDevices.filter((item) =>
+    [item.name, item.location, item.payload.ipGestion, item.payload.modelo]
+      .join(' ')
+      .toLocaleLowerCase()
+      .includes(equipmentSearch.trim().toLocaleLowerCase()),
+  );
   const visibleEntries = (document?.entries ?? []).filter(
     (entry) => site === 'Todas las sedes' || entry.site === site,
+  );
+  const unlinkedEntries = visibleEntries.filter(
+    (entry) => !devices.some((item) => item.id === entry.linkedRecordId),
   );
   const linkedName = (id: string) => devices.find((item) => item.id === id)?.name ?? '';
   return (
@@ -350,15 +406,50 @@ export default function VaultPanel({
     >
       <div className="page-intro vault-intro">
         <div>
-          <span className="section-kicker">{t('CREDENCIALES')}</span>
-          <h1>{t('Bóveda segura')}</h1>
+          <span className="section-kicker">
+            {t(mode === 'equipment' ? 'DOCUMENTACIÓN DE EQUIPOS' : 'CREDENCIALES')}
+          </span>
+          <h1>{t(mode === 'equipment' ? 'Documentación de equipos' : 'Bóveda segura')}</h1>
           <p>
             {t(
-              'Guarda accesos de teléfonos IP, centrales telefónicas y otros equipos con cifrado antes de enviarlos al servidor.',
+              mode === 'equipment'
+                ? 'Consulta la ficha de cada equipo y vincula sus accesos de mantenimiento en la bóveda cifrada.'
+                : 'Guarda accesos de teléfonos IP, centrales telefónicas y otros equipos con cifrado antes de enviarlos al servidor.',
             )}
           </p>
         </div>
-        {document && (
+        {mode === 'equipment' && (
+          <div className="vault-actions">
+            <button type="button" className="button button-secondary" onClick={onAddEquipment}>
+              <Plus size={17} /> {t('Nuevo equipo')}
+            </button>
+            <button
+              type="button"
+              className="button button-secondary"
+              onClick={() => {
+                setIncludeCredentials(false);
+                setPdfOpen(true);
+              }}
+              disabled={!scopedDevices.length}
+            >
+              <FileText size={17} /> {t('Crear PDF de equipos')}
+            </button>
+            {document && (
+              <>
+                <button type="button" className="button button-secondary" onClick={exportBackup}>
+                  <ArrowDownToLine size={17} /> {t('Descargar respaldo cifrado')}
+                </button>
+                <button type="button" className="button button-primary" onClick={openNew}>
+                  <Plus size={17} /> {t('Añadir acceso')}
+                </button>
+                <button type="button" className="button button-secondary" onClick={lock}>
+                  <LockKeyhole size={17} /> {t('Bloquear')}
+                </button>
+              </>
+            )}
+          </div>
+        )}
+        {mode === 'vault' && document && (
           <div className="vault-actions">
             <button type="button" className="button button-secondary" onClick={exportBackup}>
               <ArrowDownToLine size={17} /> {t('Descargar respaldo cifrado')}
@@ -402,86 +493,134 @@ export default function VaultPanel({
           {t('Cargando bóveda…')}
         </div>
       ) : !document ? (
-        <div className="vault-entry-grid">
-          <form
-            className="card vault-gate"
-            onSubmit={(event) => void (stored ? unlock(event) : initialize(event))}
-          >
-            <span className="vault-gate-icon">
-              <KeyRound size={25} />
-            </span>
-            <span className="section-kicker">
-              {stored ? t('BÓVEDA BLOQUEADA') : t('CONFIGURACIÓN INICIAL')}
-            </span>
-            <h2>{stored ? t('Desbloquear credenciales') : t('Crear tu bóveda cifrada')}</h2>
-            <p>
-              {stored
-                ? t('Escribe tu frase maestra para consultar y editar los accesos.')
-                : t(
-                    'Elige una frase maestra larga y única. La necesitarás para abrir la bóveda y restaurar respaldos.',
-                  )}
-            </p>
-            <label className="field">
-              <span>{t('Frase maestra')}</span>
-              <input
-                type="password"
-                autoComplete="off"
-                required
-                value={passphrase}
-                onChange={(event) => setPassphrase(event.target.value)}
-              />
-            </label>
-            {!stored && (
+        <>
+          <div className="vault-entry-grid">
+            <form
+              className="card vault-gate"
+              onSubmit={(event) => void (stored ? unlock(event) : initialize(event))}
+            >
+              <span className="vault-gate-icon">
+                <KeyRound size={25} />
+              </span>
+              <span className="section-kicker">
+                {stored ? t('BÓVEDA BLOQUEADA') : t('CONFIGURACIÓN INICIAL')}
+              </span>
+              <h2>{stored ? t('Desbloquear credenciales') : t('Crear tu bóveda cifrada')}</h2>
+              <p>
+                {stored
+                  ? t('Escribe tu frase maestra para consultar y editar los accesos.')
+                  : t(
+                      'Elige una frase maestra larga y única. La necesitarás para abrir la bóveda y restaurar respaldos.',
+                    )}
+              </p>
               <label className="field">
-                <span>{t('Confirmar frase maestra')}</span>
+                <span>{t('Frase maestra')}</span>
                 <input
+                  id="vault-passphrase"
                   type="password"
                   autoComplete="off"
                   required
-                  value={confirmation}
-                  onChange={(event) => setConfirmation(event.target.value)}
+                  value={passphrase}
+                  onChange={(event) => setPassphrase(event.target.value)}
                 />
               </label>
-            )}
-            <button className="button button-primary" type="submit" disabled={busy}>
-              <LockKeyhole size={17} /> {stored ? t('Desbloquear') : t('Crear bóveda')}
-            </button>
-          </form>
-          {!stored && (
-            <form className="card vault-gate" onSubmit={(event) => void importBackup(event)}>
-              <span className="vault-gate-icon">
-                <Upload size={25} />
-              </span>
-              <span className="section-kicker">{t('RECUPERACIÓN')}</span>
-              <h2>{t('Restaurar un respaldo')}</h2>
-              <p>
-                {t(
-                  'Selecciona un archivo de respaldo cifrado y escribe la frase maestra con la que fue creado.',
-                )}
-              </p>
-              <label className="field">
-                <span>{t('Archivo de respaldo')}</span>
-                <input
-                  type="file"
-                  accept=".json,application/json"
-                  onChange={(event) => setBackupFile(event.target.files?.[0] ?? null)}
-                />
-              </label>
-              <label className="field">
-                <span>{t('Frase maestra del respaldo')}</span>
-                <input
-                  type="password"
-                  autoComplete="off"
-                  value={backupPhrase}
-                  onChange={(event) => setBackupPhrase(event.target.value)}
-                />
-              </label>
-              <button className="button button-secondary" type="submit" disabled={busy}>
-                <Upload size={17} /> {t('Restaurar respaldo')}
+              {!stored && (
+                <label className="field">
+                  <span>{t('Confirmar frase maestra')}</span>
+                  <input
+                    type="password"
+                    autoComplete="off"
+                    required
+                    value={confirmation}
+                    onChange={(event) => setConfirmation(event.target.value)}
+                  />
+                </label>
+              )}
+              <button className="button button-primary" type="submit" disabled={busy}>
+                <LockKeyhole size={17} /> {stored ? t('Desbloquear') : t('Crear bóveda')}
               </button>
             </form>
+            {!stored && (
+              <form className="card vault-gate" onSubmit={(event) => void importBackup(event)}>
+                <span className="vault-gate-icon">
+                  <Upload size={25} />
+                </span>
+                <span className="section-kicker">{t('RECUPERACIÓN')}</span>
+                <h2>{t('Restaurar un respaldo')}</h2>
+                <p>
+                  {t(
+                    'Selecciona un archivo de respaldo cifrado y escribe la frase maestra con la que fue creado.',
+                  )}
+                </p>
+                <label className="field">
+                  <span>{t('Archivo de respaldo')}</span>
+                  <input
+                    type="file"
+                    accept=".json,application/json"
+                    onChange={(event) => setBackupFile(event.target.files?.[0] ?? null)}
+                  />
+                </label>
+                <label className="field">
+                  <span>{t('Frase maestra del respaldo')}</span>
+                  <input
+                    type="password"
+                    autoComplete="off"
+                    value={backupPhrase}
+                    onChange={(event) => setBackupPhrase(event.target.value)}
+                  />
+                </label>
+                <button className="button button-secondary" type="submit" disabled={busy}>
+                  <Upload size={17} /> {t('Restaurar respaldo')}
+                </button>
+              </form>
+            )}
+          </div>
+          {mode === 'equipment' && (
+            <EquipmentDocumentationTable
+              records={records}
+              devices={visibleDevices}
+              scopedCount={scopedDevices.length}
+              entries={[]}
+              unlinkedEntries={[]}
+              search={equipmentSearch}
+              onSearch={setEquipmentSearch}
+              revealedIds={[]}
+              onTogglePassword={() => undefined}
+              onAddEquipment={onAddEquipment}
+              onAddAccess={openNewFor}
+              onEditAccess={openEdit}
+              onDeleteAccess={(entry) => void deleteEntry(entry)}
+              onOpenEquipment={onOpenEquipment}
+              onDeleteEquipment={onDeleteEquipment}
+              onUnlockRequired={() => window.document.getElementById('vault-passphrase')?.focus()}
+              locked
+              busy={busy}
+            />
           )}
-        </div>
+        </>
+      ) : mode === 'equipment' ? (
+        <EquipmentDocumentationTable
+          records={records}
+          devices={visibleDevices}
+          scopedCount={scopedDevices.length}
+          entries={visibleEntries}
+          unlinkedEntries={unlinkedEntries}
+          search={equipmentSearch}
+          onSearch={setEquipmentSearch}
+          revealedIds={revealedIds}
+          onTogglePassword={(id) =>
+            setRevealedIds((current) =>
+              current.includes(id) ? current.filter((item) => item !== id) : [...current, id],
+            )
+          }
+          onAddEquipment={onAddEquipment}
+          onAddAccess={openNewFor}
+          onEditAccess={openEdit}
+          onDeleteAccess={(entry) => void deleteEntry(entry)}
+          onOpenEquipment={onOpenEquipment}
+          onDeleteEquipment={onDeleteEquipment}
+          busy={busy}
+        />
       ) : (
         <>
           <div className="vault-metrics">
@@ -760,6 +899,596 @@ export default function VaultPanel({
           </div>
         </div>
       )}
+      {pdfOpen &&
+        mode === 'equipment' &&
+        createPortal(
+          <EquipmentPdfPreview
+            records={scopedDevices}
+            allRecords={records}
+            entries={document ? visibleEntries : []}
+            scope={site}
+            includeCredentials={includeCredentials}
+            canIncludeCredentials={!!document}
+            onIncludeCredentials={setIncludeCredentials}
+            onClose={() => {
+              setPdfOpen(false);
+              setIncludeCredentials(false);
+            }}
+          />,
+          window.document.body,
+        )}
     </section>
+  );
+}
+
+function EquipmentDocumentationTable({
+  records,
+  devices,
+  scopedCount,
+  entries,
+  unlinkedEntries,
+  search,
+  onSearch,
+  revealedIds,
+  onTogglePassword,
+  onAddEquipment,
+  onAddAccess,
+  onEditAccess,
+  onDeleteAccess,
+  onOpenEquipment,
+  onDeleteEquipment,
+  onUnlockRequired,
+  locked = false,
+  busy,
+}: {
+  records: RecordItem[];
+  devices: RecordItem[];
+  scopedCount: number;
+  entries: VaultEntry[];
+  unlinkedEntries: VaultEntry[];
+  search: string;
+  onSearch: (value: string) => void;
+  revealedIds: string[];
+  onTogglePassword: (id: string) => void;
+  onAddEquipment?: () => void;
+  onAddAccess: (record: RecordItem) => void;
+  onEditAccess: (entry: VaultEntry) => void;
+  onDeleteAccess: (entry: VaultEntry) => void;
+  onOpenEquipment?: (record: RecordItem) => void;
+  onDeleteEquipment?: (record: RecordItem) => void;
+  onUnlockRequired?: () => void;
+  locked?: boolean;
+  busy: boolean;
+}) {
+  const { t, dateLocale } = useI18n();
+  const linkedCount = entries.filter((entry) =>
+    records.some((record) => record.kind === 'equipo' && record.id === entry.linkedRecordId),
+  ).length;
+
+  return (
+    <div className="equipment-documentation">
+      <div className="vault-metrics">
+        <div className="card">
+          <span>{t('Equipos documentados')}</span>
+          <strong>{scopedCount}</strong>
+        </div>
+        <div className="card">
+          <span>{t('Accesos vinculados')}</span>
+          <strong>{locked ? '—' : linkedCount}</strong>
+        </div>
+        <div className="card">
+          <span>{t('Accesos sin equipo vinculado')}</span>
+          <strong>{locked ? '—' : unlinkedEntries.length}</strong>
+        </div>
+      </div>
+      <div className="equipment-documentation-guide card">
+        <LockKeyhole size={19} />
+        <p>
+          {t(
+            locked
+              ? 'Desbloquea la bóveda para ver y editar los accesos de mantenimiento. Los datos técnicos siguen disponibles.'
+              : 'Los datos técnicos vienen del inventario. Los usuarios, contraseñas y notas de mantenimiento se guardan cifrados en la bóveda.',
+          )}
+        </p>
+      </div>
+      <div className="equipment-doc-table-wrap card">
+        <div className="equipment-doc-table-heading">
+          <div>
+            <span className="section-kicker">{t('CONTROL DE EQUIPOS')}</span>
+            <h2>{t('Fichas y accesos de mantenimiento')}</h2>
+          </div>
+          <label className="equipment-doc-search">
+            <span>{t('Buscar equipo')}</span>
+            <input
+              type="search"
+              value={search}
+              onChange={(event) => onSearch(event.target.value)}
+              placeholder={t('Nombre, IP, modelo o ubicación')}
+            />
+          </label>
+        </div>
+        {devices.length ? (
+          <div className="equipment-doc-scroll">
+            <table className="equipment-doc-table">
+              <thead>
+                <tr>
+                  <th scope="col">{t('Equipo')}</th>
+                  <th scope="col">{t('Sede y ubicación')}</th>
+                  <th scope="col">{t('Datos técnicos')}</th>
+                  <th scope="col">{t('Accesos de mantenimiento')}</th>
+                  <th scope="col">{t('Acciones')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {devices.map((record) => {
+                  const accesses = entries.filter((entry) => entry.linkedRecordId === record.id);
+                  const technical = recordSheetGroups(record, records, t, dateLocale)[1].rows;
+                  return (
+                    <tr key={record.id}>
+                      <th scope="row">
+                        <strong>{record.name}</strong>
+                        <small>
+                          {t(
+                            EQUIPMENT_LABELS[
+                              record.payload.tipo as keyof typeof EQUIPMENT_LABELS
+                            ] ?? 'Equipo',
+                          )}
+                        </small>
+                        <span className="equipment-doc-status">
+                          {t(VERIFICATION_LABELS[record.verification])}
+                        </span>
+                      </th>
+                      <td>
+                        <strong>{record.site}</strong>
+                        <small>{record.location || '—'}</small>
+                      </td>
+                      <td>
+                        <div className="equipment-doc-facts">
+                          {technical.slice(0, 3).map((row) => (
+                            <div key={row.label}>
+                              <span>{row.label}</span>
+                              <strong>{row.value}</strong>
+                            </div>
+                          ))}
+                        </div>
+                        <details className="equipment-doc-details">
+                          <summary>{t('Ver todos los datos técnicos')}</summary>
+                          <dl>
+                            {technical.map((row) => (
+                              <div key={row.label}>
+                                <dt>{row.label}</dt>
+                                <dd>{row.value}</dd>
+                              </div>
+                            ))}
+                            <div>
+                              <dt>{t('Actualizado')}</dt>
+                              <dd>{new Date(record.updatedAt).toLocaleDateString(dateLocale)}</dd>
+                            </div>
+                          </dl>
+                        </details>
+                      </td>
+                      <td>
+                        {accesses.length ? (
+                          <div className="equipment-doc-accesses">
+                            {accesses.map((entry) => (
+                              <div className="equipment-doc-access" key={entry.id}>
+                                <strong>{entry.title}</strong>
+                                <small>{t(entry.category)}</small>
+                                <p>
+                                  {t('Usuario')}: <b>{entry.username || '—'}</b>
+                                </p>
+                                <p className="equipment-doc-password">
+                                  {t('Contraseña')}:{' '}
+                                  <b>
+                                    {revealedIds.includes(entry.id)
+                                      ? entry.password || '—'
+                                      : '••••••••'}
+                                  </b>
+                                  <button
+                                    type="button"
+                                    className="icon-button"
+                                    onClick={() => onTogglePassword(entry.id)}
+                                    aria-label={t(
+                                      revealedIds.includes(entry.id)
+                                        ? 'Ocultar contraseña'
+                                        : 'Mostrar contraseña',
+                                    )}
+                                  >
+                                    {revealedIds.includes(entry.id) ? (
+                                      <EyeOff size={15} />
+                                    ) : (
+                                      <Eye size={15} />
+                                    )}
+                                  </button>
+                                </p>
+                                {entry.address && (
+                                  <p>
+                                    {t('Dirección o servicio')}: {entry.address}
+                                  </p>
+                                )}
+                                {entry.notes && (
+                                  <p>
+                                    {t('Notas privadas')}: {entry.notes}
+                                  </p>
+                                )}
+                                <small>
+                                  {t('Actualizado')}:{' '}
+                                  {new Date(entry.updatedAt).toLocaleDateString(dateLocale)}
+                                </small>
+                                <div className="equipment-doc-access-actions">
+                                  <button type="button" onClick={() => onEditAccess(entry)}>
+                                    {t('Editar acceso')}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => onDeleteAccess(entry)}
+                                    disabled={busy}
+                                  >
+                                    {t('Eliminar acceso')}
+                                  </button>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        ) : (
+                          <span className="equipment-doc-no-access">
+                            {t(
+                              locked
+                                ? 'Accesos protegidos por la bóveda'
+                                : 'Sin accesos vinculados',
+                            )}
+                          </span>
+                        )}
+                      </td>
+                      <td>
+                        <div className="equipment-doc-row-actions">
+                          <button
+                            type="button"
+                            className="button button-primary"
+                            onClick={() => (locked ? onUnlockRequired?.() : onAddAccess(record))}
+                          >
+                            <Plus size={15} /> {t(locked ? 'Desbloquear accesos' : 'Añadir acceso')}
+                          </button>
+                          <button
+                            type="button"
+                            className="button button-secondary"
+                            onClick={() => onOpenEquipment?.(record)}
+                          >
+                            <FileText size={15} /> {t('Ver ficha')}
+                          </button>
+                          <button
+                            type="button"
+                            className="button button-danger"
+                            onClick={() => onDeleteEquipment?.(record)}
+                            disabled={busy}
+                          >
+                            <Trash2 size={15} /> {t('Eliminar equipo')}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        ) : (
+          <div className="equipment-doc-empty">
+            <FileText size={28} />
+            <strong>
+              {t(search ? 'No se encontraron equipos' : 'Todavía no hay equipos documentados')}
+            </strong>
+            <p>
+              {t(
+                search
+                  ? 'Prueba con otro nombre, IP o ubicación.'
+                  : 'Crea un equipo en el inventario y después vincula sus accesos.',
+              )}
+            </p>
+            {!search && (
+              <button type="button" className="button button-primary" onClick={onAddEquipment}>
+                <Plus size={16} /> {t('Nuevo equipo')}
+              </button>
+            )}
+          </div>
+        )}
+      </div>
+      {unlinkedEntries.length > 0 && (
+        <details className="equipment-doc-orphans card">
+          <summary>
+            {t('Accesos sin equipo vinculado')} · {unlinkedEntries.length}
+          </summary>
+          <p>
+            {t(
+              'Puedes vincularlos a un equipo desde Editar acceso. Al eliminar un equipo, sus accesos cifrados se conservan aquí hasta que decidas eliminarlos.',
+            )}
+          </p>
+          {unlinkedEntries.map((entry) => (
+            <div className="equipment-doc-orphan" key={entry.id}>
+              <span>
+                <strong>{entry.title}</strong> · {entry.site} · {t('Usuario')}:{' '}
+                {entry.username || '—'}
+              </span>
+              <div className="equipment-doc-access-actions">
+                <button type="button" onClick={() => onEditAccess(entry)}>
+                  {t('Editar acceso')}
+                </button>
+                <button type="button" onClick={() => onDeleteAccess(entry)} disabled={busy}>
+                  {t('Eliminar acceso')}
+                </button>
+              </div>
+            </div>
+          ))}
+        </details>
+      )}
+    </div>
+  );
+}
+
+function EquipmentPdfPreview({
+  records,
+  allRecords,
+  entries,
+  scope,
+  includeCredentials,
+  canIncludeCredentials,
+  onIncludeCredentials,
+  onClose,
+}: {
+  records: RecordItem[];
+  allRecords: RecordItem[];
+  entries: VaultEntry[];
+  scope: Site | 'Todas las sedes';
+  includeCredentials: boolean;
+  canIncludeCredentials: boolean;
+  onIncludeCredentials: (value: boolean) => void;
+  onClose: () => void;
+}) {
+  const { t, dateLocale } = useI18n();
+  const linkedEntries = entries.filter((entry) =>
+    records.some((record) => record.id === entry.linkedRecordId),
+  );
+  const unlinkedEntries = entries.filter(
+    (entry) => !records.some((record) => record.id === entry.linkedRecordId),
+  );
+
+  useEffect(() => {
+    const previousTitle = window.document.title;
+    window.document.title = t('Documentación de equipos');
+    return () => {
+      window.document.title = previousTitle;
+    };
+  }, [t]);
+
+  return (
+    <div
+      className="pdf-preview-scrim equipment-pdf-preview"
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <section
+        className="pdf-preview-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="equipment-pdf-title"
+      >
+        <div className="pdf-preview-toolbar">
+          <div>
+            <span className="section-kicker">{t('VISTA PREVIA DEL DOCUMENTO')}</span>
+            <h2 id="equipment-pdf-title">{t('Documentación de equipos')}</h2>
+            <p>{t('Revisa la información. El archivo solo se guarda cuando tú lo elijas.')}</p>
+          </div>
+          <button type="button" className="icon-button" onClick={onClose} aria-label={t('Cerrar')}>
+            <X size={20} />
+          </button>
+        </div>
+        {canIncludeCredentials && (
+          <label className="equipment-pdf-consent">
+            <input
+              type="checkbox"
+              checked={includeCredentials}
+              onChange={(event) => onIncludeCredentials(event.target.checked)}
+            />
+            <span>{t('Incluir usuarios, contraseñas y notas privadas en este PDF')}</span>
+          </label>
+        )}
+        <p className="equipment-pdf-warning" role="status">
+          {includeCredentials
+            ? t(
+                'Atención: el PDF incluirá credenciales legibles y no estará cifrado. Guárdalo solo en un lugar seguro.',
+              )
+            : t(
+                canIncludeCredentials
+                  ? 'Por defecto, el PDF omite usuarios, contraseñas y notas privadas. La bóveda sigue cifrada.'
+                  : 'Desbloquea la bóveda para poder incluir accesos en el PDF. Esta vista previa solo muestra datos técnicos.',
+              )}
+        </p>
+        <div className="pdf-preview-scroll">
+          <div className="pdf-preview-document equipment-pdf-document">
+            <header className="pdf-sheet-header">
+              <span>{t('DOCUMENTACIÓN DE RED')}</span>
+              <h1>{t('Documentación de equipos')}</h1>
+              <p>
+                {scope === 'Todas las sedes' ? t('Todas las sedes') : scope} ·{' '}
+                {new Date().toLocaleDateString(dateLocale)}
+              </p>
+            </header>
+            <table className="pdf-sheet-table">
+              <thead>
+                <tr>
+                  <th scope="col">{t('Indicador')}</th>
+                  <th scope="col">{t('Total o valor')}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <th scope="row">{t('Equipos documentados')}</th>
+                  <td>{records.length}</td>
+                </tr>
+                <tr>
+                  <th scope="row">{t('Accesos vinculados')}</th>
+                  <td>{linkedEntries.length}</td>
+                </tr>
+                <tr>
+                  <th scope="row">{t('Alcance')}</th>
+                  <td>{scope === 'Todas las sedes' ? t('Todas las sedes') : scope}</td>
+                </tr>
+              </tbody>
+            </table>
+            {records.map((record) => {
+              const accesses = entries.filter((entry) => entry.linkedRecordId === record.id);
+              return (
+                <section className="equipment-pdf-section" key={record.id}>
+                  <h2>{record.name}</h2>
+                  <p>
+                    {record.site} ·{' '}
+                    {t(
+                      EQUIPMENT_LABELS[record.payload.tipo as keyof typeof EQUIPMENT_LABELS] ??
+                        'Equipo',
+                    )}
+                  </p>
+                  <table className="pdf-sheet-table">
+                    <thead>
+                      <tr>
+                        <th scope="col">{t('Campo')}</th>
+                        <th scope="col">{t('Información')}</th>
+                      </tr>
+                    </thead>
+                    {recordSheetGroups(record, allRecords, t, dateLocale).map((group) => (
+                      <tbody key={group.title}>
+                        <tr className="pdf-sheet-section">
+                          <th scope="colgroup" colSpan={2}>
+                            {group.title}
+                          </th>
+                        </tr>
+                        {group.rows.map((row) => (
+                          <tr key={row.label}>
+                            <th scope="row">{row.label}</th>
+                            <td>{row.value}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    ))}
+                  </table>
+                  <h3>
+                    {t('Accesos de mantenimiento')} · {accesses.length}
+                  </h3>
+                  {includeCredentials && accesses.length > 0 ? (
+                    <table className="pdf-sheet-table equipment-pdf-access-table">
+                      <thead>
+                        <tr>
+                          <th scope="col">{t('Campo')}</th>
+                          <th scope="col">{t('Información')}</th>
+                        </tr>
+                      </thead>
+                      {accesses.map((entry) => (
+                        <tbody key={entry.id}>
+                          <tr className="pdf-sheet-section">
+                            <th scope="colgroup" colSpan={2}>
+                              {entry.title}
+                            </th>
+                          </tr>
+                          <tr>
+                            <th scope="row">{t('Tipo de acceso')}</th>
+                            <td>{t(entry.category)}</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">{t('Usuario')}</th>
+                            <td>{entry.username || '—'}</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">{t('Contraseña')}</th>
+                            <td>{entry.password || '—'}</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">{t('Dirección o servicio')}</th>
+                            <td>{entry.address || '—'}</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">{t('Notas privadas')}</th>
+                            <td>{entry.notes || '—'}</td>
+                          </tr>
+                          <tr>
+                            <th scope="row">{t('Actualizado')}</th>
+                            <td>{new Date(entry.updatedAt).toLocaleDateString(dateLocale)}</td>
+                          </tr>
+                        </tbody>
+                      ))}
+                    </table>
+                  ) : (
+                    <p className="equipment-pdf-omitted">
+                      {accesses.length
+                        ? t('Datos de acceso omitidos del PDF.')
+                        : t('Sin accesos vinculados')}
+                    </p>
+                  )}
+                </section>
+              );
+            })}
+            {includeCredentials && unlinkedEntries.length > 0 && (
+              <section className="equipment-pdf-section">
+                <h2>{t('Accesos sin equipo vinculado')}</h2>
+                <table className="pdf-sheet-table equipment-pdf-access-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">{t('Campo')}</th>
+                      <th scope="col">{t('Información')}</th>
+                    </tr>
+                  </thead>
+                  {unlinkedEntries.map((entry) => (
+                    <tbody key={entry.id}>
+                      <tr className="pdf-sheet-section">
+                        <th scope="colgroup" colSpan={2}>
+                          {entry.title} · {entry.site}
+                        </th>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('Tipo de acceso')}</th>
+                        <td>{t(entry.category)}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('Usuario')}</th>
+                        <td>{entry.username || '—'}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('Contraseña')}</th>
+                        <td>{entry.password || '—'}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('Dirección o servicio')}</th>
+                        <td>{entry.address || '—'}</td>
+                      </tr>
+                      <tr>
+                        <th scope="row">{t('Notas privadas')}</th>
+                        <td>{entry.notes || '—'}</td>
+                      </tr>
+                    </tbody>
+                  ))}
+                </table>
+              </section>
+            )}
+            <p className="pdf-sheet-footer">
+              {includeCredentials
+                ? t('Documento con credenciales legibles. Consérvalo en un lugar seguro.')
+                : t('Documento técnico sin credenciales de la bóveda.')}
+            </p>
+          </div>
+        </div>
+        <div className="pdf-preview-actions">
+          <span>
+            {t('En el diálogo del navegador, elige Guardar como PDF y la carpeta de destino.')}
+          </span>
+          <div>
+            <button className="button button-secondary" type="button" onClick={onClose}>
+              {t('Cerrar')}
+            </button>
+            <button className="button button-primary" type="button" onClick={() => window.print()}>
+              <FileText size={17} /> {t('Guardar como PDF o imprimir')}
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
   );
 }

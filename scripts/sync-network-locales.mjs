@@ -266,6 +266,129 @@ const revised = {
       '示例项目不包含或保存凭据。请返回真实数据以使用安全保险库。',
       'Le projet exemple ne contient ni ne stocke d’identifiants. Revenez à vos données réelles pour utiliser le coffre sécurisé.',
     ],
+  'Documentación de equipos': ['Gerätedokumentation', '设备文档', 'Documentation des équipements'],
+  'DOCUMENTACIÓN DE EQUIPOS': ['GERÄTEDOKUMENTATION', '设备文档', 'DOCUMENTATION DES ÉQUIPEMENTS'],
+  'Documentar accesos': ['Zugänge dokumentieren', '记录访问凭据', 'Documenter les accès'],
+  'Consulta la ficha de cada equipo y vincula sus accesos de mantenimiento en la bóveda cifrada.': [
+    'Geräteblätter ansehen und Wartungszugänge im verschlüsselten Tresor verknüpfen.',
+    '查看每台设备的记录，并在加密保险库中关联维护访问凭据。',
+    'Consultez la fiche de chaque équipement et associez ses accès de maintenance dans le coffre chiffré.',
+  ],
+  'Nuevo equipo': ['Neues Gerät', '新增设备', 'Nouvel équipement'],
+  'Crear PDF de equipos': ['Geräte-PDF erstellen', '创建设备 PDF', 'Créer le PDF des équipements'],
+  'Añadir acceso': ['Zugang hinzufügen', '添加访问凭据', 'Ajouter un accès'],
+  'Equipos documentados': ['Dokumentierte Geräte', '已记录设备', 'Équipements documentés'],
+  'Accesos vinculados': ['Verknüpfte Zugänge', '已关联访问凭据', 'Accès associés'],
+  'Accesos sin equipo vinculado': [
+    'Zugänge ohne verknüpftes Gerät',
+    '未关联设备的访问凭据',
+    'Accès sans équipement associé',
+  ],
+  'Los datos técnicos vienen del inventario. Los usuarios, contraseñas y notas de mantenimiento se guardan cifrados en la bóveda.':
+    [
+      'Technische Daten stammen aus dem Inventar. Benutzernamen, Passwörter und Wartungsnotizen werden verschlüsselt im Tresor gespeichert.',
+      '技术资料来自资产清单。用户名、密码和维护备注加密保存在保险库中。',
+      'Les données techniques proviennent de l’inventaire. Les identifiants, mots de passe et notes de maintenance sont chiffrés dans le coffre.',
+    ],
+  'CONTROL DE EQUIPOS': ['GERÄTEVERWALTUNG', '设备管理', 'GESTION DES ÉQUIPEMENTS'],
+  'Fichas y accesos de mantenimiento': [
+    'Geräteblätter und Wartungszugänge',
+    '设备记录与维护访问凭据',
+    'Fiches et accès de maintenance',
+  ],
+  'Buscar equipo': ['Gerät suchen', '搜索设备', 'Rechercher un équipement'],
+  'Nombre, IP, modelo o ubicación': [
+    'Name, IP, Modell oder Standort',
+    '名称、IP、型号或位置',
+    'Nom, IP, modèle ou emplacement',
+  ],
+  'Sede y ubicación': ['Standort und Raum', '站点和位置', 'Site et emplacement'],
+  'Accesos de mantenimiento': ['Wartungszugänge', '维护访问凭据', 'Accès de maintenance'],
+  'Ver todos los datos técnicos': [
+    'Alle technischen Daten anzeigen',
+    '查看所有技术资料',
+    'Voir toutes les données techniques',
+  ],
+  'Sin accesos vinculados': [
+    'Keine verknüpften Zugänge',
+    '没有关联的访问凭据',
+    'Aucun accès associé',
+  ],
+  'Editar acceso': ['Zugang bearbeiten', '编辑访问凭据', 'Modifier l’accès'],
+  'Eliminar acceso': ['Zugang löschen', '删除访问凭据', 'Supprimer l’accès'],
+  'Ver ficha': ['Datenblatt anzeigen', '查看记录', 'Voir la fiche'],
+  'Eliminar equipo': ['Gerät löschen', '删除设备', 'Supprimer l’équipement'],
+  'No se encontraron equipos': ['Keine Geräte gefunden', '未找到设备', 'Aucun équipement trouvé'],
+  'Todavía no hay equipos documentados': [
+    'Noch keine Geräte dokumentiert',
+    '尚未记录设备',
+    'Aucun équipement documenté pour le moment',
+  ],
+  'Prueba con otro nombre, IP o ubicación.': [
+    'Anderen Namen, IP oder Standort versuchen.',
+    '尝试其他名称、IP 或位置。',
+    'Essayez un autre nom, IP ou emplacement.',
+  ],
+  'Crea un equipo en el inventario y después vincula sus accesos.': [
+    'Gerät im Inventar anlegen und danach seine Zugänge verknüpfen.',
+    '先在资产清单中创建设备，再关联其访问凭据。',
+    'Créez un équipement dans l’inventaire, puis associez ses accès.',
+  ],
+  'Puedes vincularlos a un equipo desde Editar acceso. Al eliminar un equipo, sus accesos cifrados se conservan aquí hasta que decidas eliminarlos.':
+    [
+      'Unter Zugang bearbeiten können Sie sie einem Gerät zuordnen. Wird ein Gerät gelöscht, bleiben seine verschlüsselten Zugänge hier, bis Sie sie selbst löschen.',
+      '可在“编辑访问凭据”中将其关联到设备。删除设备后，其加密访问凭据会保留在此，直到您自行删除。',
+      'Vous pouvez les associer à un équipement depuis Modifier l’accès. Après suppression d’un équipement, ses accès chiffrés restent ici jusqu’à leur suppression explicite.',
+    ],
+  'Incluir usuarios, contraseñas y notas privadas en este PDF': [
+    'Benutzernamen, Passwörter und private Notizen in dieses PDF aufnehmen',
+    '在此 PDF 中包含用户名、密码和私人备注',
+    'Inclure les identifiants, mots de passe et notes privées dans ce PDF',
+  ],
+  'Atención: el PDF incluirá credenciales legibles y no estará cifrado. Guárdalo solo en un lugar seguro.':
+    [
+      'Achtung: Das PDF enthält lesbare Zugangsdaten und ist nicht verschlüsselt. Nur an einem sicheren Ort speichern.',
+      '注意：此 PDF 将包含可读的凭据且不会加密。请仅保存在安全位置。',
+      'Attention : le PDF contiendra des identifiants lisibles et ne sera pas chiffré. Conservez-le dans un endroit sûr.',
+    ],
+  'Por defecto, el PDF omite usuarios, contraseñas y notas privadas. La bóveda sigue cifrada.': [
+    'Standardmäßig enthält das PDF keine Benutzernamen, Passwörter oder privaten Notizen. Der Tresor bleibt verschlüsselt.',
+    '默认情况下，PDF 不包含用户名、密码或私人备注。保险库仍保持加密。',
+    'Par défaut, le PDF omet les identifiants, mots de passe et notes privées. Le coffre reste chiffré.',
+  ],
+  'Datos de acceso omitidos del PDF.': [
+    'Zugangsdaten im PDF ausgelassen.',
+    'PDF 中已省略访问凭据。',
+    'Données d’accès omises du PDF.',
+  ],
+  'Documento con credenciales legibles. Consérvalo en un lugar seguro.': [
+    'Dokument mit lesbaren Zugangsdaten. Sicher aufbewahren.',
+    '此文档包含可读凭据。请妥善保管。',
+    'Document contenant des identifiants lisibles. Conservez-le en lieu sûr.',
+  ],
+  'Documento técnico sin credenciales de la bóveda.': [
+    'Technisches Dokument ohne Tresor-Zugangsdaten.',
+    '技术文档不包含保险库凭据。',
+    'Document technique sans identifiants du coffre.',
+  ],
+  'Desbloquea la bóveda para ver y editar los accesos de mantenimiento. Los datos técnicos siguen disponibles.':
+    [
+      'Tresor entsperren, um Wartungszugänge anzuzeigen und zu bearbeiten. Technische Daten bleiben verfügbar.',
+      '解锁保险库以查看和编辑维护访问凭据。技术资料仍可查看。',
+      'Déverrouillez le coffre pour consulter et modifier les accès de maintenance. Les données techniques restent disponibles.',
+    ],
+  'Accesos protegidos por la bóveda': [
+    'Durch den Tresor geschützte Zugänge',
+    '受保险库保护的访问凭据',
+    'Accès protégés par le coffre',
+  ],
+  'Desbloquear accesos': ['Zugänge entsperren', '解锁访问凭据', 'Déverrouiller les accès'],
+  'Desbloquea la bóveda para poder incluir accesos en el PDF. Esta vista previa solo muestra datos técnicos.':
+    [
+      'Tresor entsperren, um Zugänge ins PDF aufzunehmen. Diese Vorschau zeigt nur technische Daten.',
+      '解锁保险库后才能将访问凭据加入 PDF。此预览仅显示技术资料。',
+      'Déverrouillez le coffre pour inclure les accès dans le PDF. Cet aperçu affiche uniquement les données techniques.',
+    ],
 };
 const keys = properties.map((property) => property.name.text);
 for (const [index, locale] of ['de', 'zh', 'fr'].entries()) {

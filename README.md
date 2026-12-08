@@ -56,6 +56,12 @@ La ficha del teléfono conecta la extensión, dirección MAC, servidor de telefo
 
 Los usuarios y contraseñas van en una **bóveda separada del inventario**. Se cifra en el navegador con una frase maestra; permite descargar e importar respaldos cifrados. La imagen muestra la bóveda vacía, sin secretos de demostración.
 
+### Documentación de equipos
+
+El apartado **Documentación de equipos** muestra una tabla por equipo con sede, ubicación, estado de verificación y todos los campos técnicos de su plantilla, incluso con la bóveda bloqueada. Al desbloquearla, desde cada fila puedes añadir varios accesos de mantenimiento, editar o eliminar un acceso y consultar las contraseñas ocultas. También puedes abrir la ficha y eliminar el equipo con confirmación. Los accesos guardan tipo, usuario, contraseña, dirección del servicio y notas privadas en la bóveda cifrada. Si eliminas un equipo, sus accesos cifrados se conservan en **Accesos sin equipo vinculado** para que puedas reasignarlos o eliminarlos por separado.
+
+El botón **Crear PDF de equipos** abre primero una vista previa en tablas, con todos los equipos de la sede elegida. El PDF omite credenciales por defecto. Si necesitas un documento para mantenimiento con usuarios, contraseñas y notas privadas, desbloquea la bóveda y marca **Incluir usuarios, contraseñas y notas privadas en este PDF**. Ese PDF será legible y no estará cifrado: guárdalo fuera de GitHub en un lugar seguro. El archivo solo se crea cuando pulsas **Guardar como PDF o imprimir** y eliges el destino en el navegador.
+
 ### Central telefónica / PBX
 
 La plantilla de central telefónica reúne la identificación del conmutador, IP y VLAN de voz, extensiones, troncales SIP, puertos FXO y FXS, rutas de llamadas, IVR, grabación, rack, UPS y continuidad. Cada teléfono IP puede vincularse a la central. Al guardar una central nueva se abre su ficha, desde donde el botón de credenciales lleva a la bóveda cifrada para guardar por separado el usuario y la contraseña de administración, de la troncal SIP u otros accesos.
@@ -93,6 +99,7 @@ Consulta la [galería completa con explicación de las quince pantallas](docs/CA
 - Búsqueda rápida de secciones y fichas con atajo de teclado; indicadores y filtros de sede que abren directamente los registros correspondientes.
 - Diseño adaptable con temas claro, oscuro y automático; selector de español, inglés, portugués, alemán, chino simplificado y francés. Las preferencias se guardan en el navegador.
 - Bóveda de credenciales cifrada en el navegador y respaldo cifrado descargable, separada de los registros técnicos.
+- Tabla de documentación de equipos con ficha técnica completa, accesos de mantenimiento vinculados, contraseñas ocultas, eliminación con confirmación y PDF tabular de equipos. El PDF de equipos incluye credenciales legibles solo si lo eliges expresamente con la bóveda desbloqueada.
 - Resumen lateral de red que se actualiza al guardar cambios: subred IPv4, máscara, equipos, IP fijas, computadoras DHCP, puerta de enlace, reserva de crecimiento y direcciones necesarias. Se puede documentar más de una red mediante la plantilla **Plan de red**.
 - Botón **PDF** en cada fila del inventario y en los reportes, además de un selector en la barra derecha para crear **una ficha o toda la documentación**. El PDF completo incluye totales del alcance, subredes y máscaras, equipos, direcciones IP, computadoras, fichas técnicas de todos los registros, pendientes, pruebas, reportes e historial. La vista previa usa tablas; solo **Guardar como PDF o imprimir** abre el diálogo del navegador, donde eliges guardar el archivo y su destino. Las credenciales de la bóveda quedan excluidas.
 - Botón **Cargar ejemplo** abajo a la izquierda. Abre una oficina ficticia con 43 equipos y un plan `192.168.1.0/24`, tal como en la captura de referencia. El ejemplo se guarda solo en ese navegador; puedes editarlo y volver a tus datos reales sin mezclarlos. Cambia el nombre de la oficina editando el registro **Plan de red**.

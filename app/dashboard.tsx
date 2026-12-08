@@ -17,6 +17,7 @@ import {
   ArrowDownToLine,
   ArrowRight,
   BatteryCharging,
+  BookOpen,
   Boxes,
   Cable,
   Camera,
@@ -94,6 +95,7 @@ import {
 type View =
   | 'resumen'
   | 'inventario'
+  | 'documentacion'
   | 'topologia'
   | 'pendientes'
   | 'reportes'
@@ -134,6 +136,7 @@ const iconMap: Record<string, LucideIcon> = {
 const nav: { id: View; title: string; icon: LucideIcon }[] = [
   { id: 'resumen', title: 'Resumen', icon: LayoutDashboard },
   { id: 'inventario', title: 'Inventario', icon: Boxes },
+  { id: 'documentacion', title: 'Documentación de equipos', icon: BookOpen },
   { id: 'topologia', title: 'Topología', icon: Network },
   { id: 'pendientes', title: 'Pendientes y pruebas', icon: AlertCircle },
   { id: 'reportes', title: 'Reportes semanales', icon: FileText },
@@ -1951,7 +1954,7 @@ function DashboardContent({ displayName, hosted }: { displayName: string; hosted
                   </div>
                 </section>
               )}
-              {view === 'boveda' && exampleProject && (
+              {(view === 'boveda' || view === 'documentacion') && exampleProject && (
                 <div className="example-vault card">
                   <LockKeyhole size={26} />
                   <h2>{t('Bóveda no disponible en el ejemplo')}</h2>
@@ -1962,11 +1965,15 @@ function DashboardContent({ displayName, hosted }: { displayName: string; hosted
                   </p>
                 </div>
               )}
-              {view === 'boveda' && !exampleProject && (
+              {(view === 'boveda' || view === 'documentacion') && !exampleProject && (
                 <VaultPanel
                   records={records}
                   site={site}
                   preferredRecordId={preferredVaultRecordId}
+                  mode={view === 'documentacion' ? 'equipment' : 'vault'}
+                  onAddEquipment={() => setModal({ mode: 'choose' })}
+                  onOpenEquipment={(record) => setSelectedId(record.id)}
+                  onDeleteEquipment={(record) => requestRemoval(record)}
                 />
               )}
             </>
@@ -2247,7 +2254,7 @@ function DashboardContent({ displayName, hosted }: { displayName: string; hosted
           onVault={() => {
             setPreferredVaultRecordId(selected.id);
             setSelectedId(null);
-            navigate('boveda');
+            navigate('documentacion');
           }}
         />
       )}
@@ -3444,20 +3451,12 @@ function DetailPanel({
           )}
         </div>
         <div className="drawer-footer">
-          {canUseVault && record.kind === 'equipo' && record.payload.tipo === 'telefono_ip' && (
+          {canUseVault && record.kind === 'equipo' && (
             <button className="button button-secondary" onClick={onVault}>
               <LockKeyhole size={16} />
-              {t('Abrir credenciales del teléfono')}
+              {t('Documentar accesos')}
             </button>
           )}
-          {canUseVault &&
-            record.kind === 'equipo' &&
-            record.payload.tipo === 'central_telefonica' && (
-              <button className="button button-secondary" onClick={onVault}>
-                <LockKeyhole size={16} />
-                {t('Abrir credenciales de la central')}
-              </button>
-            )}
           <button className="button button-secondary" onClick={onPdf}>
             <FileText size={16} />
             {t('Crear PDF')}
